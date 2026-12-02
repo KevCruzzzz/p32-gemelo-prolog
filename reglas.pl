@@ -326,6 +326,10 @@ reanudar(T, E, Decision) :-
     ;   Decision = ya(piezas_a_medias_ubicadas(L)) ).
 
 balance_global(T, R) :-
+    (   ultimo(T, e1, entradas, _, _), ultima_estacion(U0), ultimo(T, U0, salidas, _, _)
+    ->  balance_medido(T, R)
+    ;   R = sin_contadores ).
+balance_medido(T, R) :-
     ultimo(T, e1, entradas, Ent, _), ultima_estacion(U), ultimo(T, U, salidas, Sal, _),
     aggregate_all(count, (evento(S, rechazo_calidad, _, _), S =< T), Ret),
     Esperadas is Ent - Sal - Ret,
