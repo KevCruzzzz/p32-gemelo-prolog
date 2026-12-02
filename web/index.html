@@ -1,78 +1,116 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Gemelo digital · Línea de producción</title>
+<title>Gemelo digital de la línea</title>
 <style>
-:root{--bg:#0b1220;--c:#111a2b;--c2:#16223a;--bd:#1f2d46;--tx:#e6edf7;--mut:#8a9bb4;--ac:#3b82f6;--ok:#22c55e;--esp:#38bdf8;--blq:#f59e0b;--fal:#ef4444}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 Inter,"Segoe UI",system-ui,sans-serif}
-header{padding:14px 20px;border-bottom:1px solid var(--bd)}header h1{margin:0 0 8px;font-size:18px}header small{color:var(--mut);font-weight:400;margin-left:8px}
-main{max-width:1250px;margin:auto;padding:16px 20px 40px}
-.chips button,button,select,input{background:var(--c2);color:var(--tx);border:1px solid var(--bd);border-radius:9px;padding:7px 12px;margin:3px 4px 3px 0;font:inherit;cursor:pointer}
-.chips button.on{background:var(--ac);border-color:var(--ac)}button.go{background:var(--ac);border-color:var(--ac)}input{width:84px;cursor:text}
-.card{background:var(--c);border:1px solid var(--bd);border-radius:14px;padding:14px 16px;margin-bottom:16px}
-.card h2{margin:0 0 10px;font-size:12px;color:var(--ac);text-transform:uppercase;letter-spacing:.09em}
-.line{display:flex;align-items:center;overflow-x:auto;padding:14px 2px 8px}
-.st{position:relative;min-width:128px;flex:1;background:var(--c2);border:1.5px solid var(--bd);border-radius:12px;padding:10px}
-.st.lim{border-color:var(--blq);background:#2a2113}.st.cerca{border-color:#7a5410}
-.st b{font-size:15px}.st small{display:block;color:var(--mut);font-size:12px}
-.tag{position:absolute;top:-9px;left:10px;background:var(--blq);color:#241600;font-size:10px;font-weight:700;padding:1px 8px;border-radius:99px}.tag.c{background:#7a5410;color:#ffe2a6}
-.b{display:inline-block;margin:4px 0;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;color:#04121a;background:var(--k)}
-.trabajando{--k:var(--ok)}.inanicion{--k:var(--esp)}.bloqueada{--k:var(--blq)}.paro{--k:var(--fal);color:#fff}.dud{--k:#8a9bb4}
-.v-normal{color:#86efac}.v-anomala{color:#fca5a5}.v-no_se_sabe{color:#cbd5e1}
-.lk{width:66px;flex:none;text-align:center;color:var(--mut);font-size:11px}.tk{display:flex;gap:2px;justify-content:center;margin-bottom:5px}
-.tk u{width:8px;height:13px;border-radius:2px;background:#0b1424;border:1px solid var(--bd)}.tk u.f{background:var(--blq);border-color:var(--blq)}.tk u.q{background:#334155;border-style:dashed}
-.arr{height:2px;background:#33486b;position:relative;margin:0 6px 4px}.arr:after{content:"";position:absolute;right:-2px;top:-4px;border:5px solid transparent;border-left:7px solid #33486b}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:900px){.cols{grid-template-columns:1fr}}
-ul{margin:6px 0;padding-left:18px}li{margin:3px 0}.mut{color:var(--mut)}
-.item{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid var(--bd)}.item i{font-style:normal;color:var(--mut);min-width:54px;font-family:ui-monospace,monospace}
-.plan{border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin:8px 0}.plan.rec{border-color:var(--ok)}.plan h3{margin:0 0 4px;font-size:14px}
-table{width:100%;border-collapse:collapse}td,th{padding:6px 8px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top}th{color:var(--mut);font-weight:600;font-size:12px}
-.k-esta{color:#86efac}.k-no_esta{color:#cbd5e1}.k-no_se{color:#fcd34d}
-</style></head><body>
-<header><h1>Gemelo digital de la línea de producción<small>consulta al modelo lógico en Prolog; aquí no hay reglas</small></h1>
-<div class="chips" id="chips"></div></header>
-<main>
-<section class="card"><h2>Línea al instante <span id="tt"></span></h2><div class="line" id="linea"></div><div class="mut" id="leyenda"></div></section>
-<div class="cols">
- <section class="card"><h2>Qué estación limita y por qué</h2><div id="dec"></div></section>
- <section class="card"><h2>Qué falta para que cambie</h2><div id="falta"></div></section>
-</div>
-<section class="card"><h2>Cascada de un paro</h2>
- Estación <select id="ce"></select> inicio (s) <input id="ci" value="700"> duración (s) <input id="cd" value="180">
- <button class="go" onclick="cascada()">Calcular cascada</button>
- <button onclick="hip()">Y si fuera un paro de 5 min en la estación 2</button><div id="casc"></div></section>
-<section class="card"><h2>Paros pendientes y orden de atención</h2><div id="dil"></div></section>
-<section class="card"><h2>Piezas en duda</h2><div id="pz"></div></section>
+:root{--bg:#0c1322;--c:#131d31;--c2:#192640;--bd:#233352;--tx:#eef3fb;--mut:#93a4bd;--ac:#4f8cff;--ok:#2fd27e;--esp:#4cb8ff;--blq:#ffb43a;--fal:#ff5a5f;--gr:#8795ad}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(900px 400px at 80% -10%,#17315a55,transparent),var(--bg);color:var(--tx);font:16px/1.55 "Segoe UI",system-ui,sans-serif}
+main{max-width:980px;margin:auto;padding:34px 22px 70px}
+h1{margin:0;font-size:28px;font-weight:650}.sub{color:var(--mut);margin:6px 0 26px}
+h2{margin:0 0 14px;font-size:19px;font-weight:600}.hint{color:var(--mut);font-size:14px;margin:-8px 0 14px}
+.card{background:linear-gradient(180deg,var(--c2),var(--c));border:1px solid var(--bd);border-radius:20px;padding:24px 26px;margin-bottom:22px}
+.moments{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:24px}
+.moments button{text-align:left;background:var(--c);border:1px solid var(--bd);border-radius:16px;padding:13px 16px;color:var(--tx);font:inherit;cursor:pointer}
+.moments button small{display:block;color:var(--mut);font-size:13px}.moments button.on{border-color:var(--ac);background:#1a2f58}
+.hero .big{font-size:36px;font-weight:700;line-height:1.15;margin:4px 0 8px}.hero p{margin:6px 0;color:#c9d6ea}
+.pill{display:inline-block;padding:7px 16px;border-radius:99px;font-weight:600;font-size:15px;margin-top:8px}
+.bad{background:#3b1d22;color:#ffb3b6}.good{background:#133a28;color:#9af0c3}.dud{background:#2a3347;color:#cfd8e8}
+.line{display:flex;align-items:center;overflow-x:auto;padding:18px 2px 8px}
+.st{position:relative;min-width:104px;flex:1;text-align:center;background:var(--c);border:2px solid var(--bd);border-radius:16px;padding:14px 6px 12px}
+.st .n{font-weight:650}.st .w{font-size:13px;color:var(--k);font-weight:600;margin-top:4px}.st small{display:block;color:var(--mut);font-size:12px}
+.st.top{border-color:var(--blq);background:#2b2212}
+.tag{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:var(--blq);color:#2a1a00;font-size:12px;font-weight:700;padding:2px 12px;border-radius:99px;white-space:nowrap}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--k);margin:0 auto 6px}
+.trabajando{--k:var(--ok)}.inanicion{--k:var(--esp)}.bloqueada{--k:var(--blq)}.paro{--k:var(--fal)}.nosabe{--k:var(--gr)}
+.q{width:46px;flex:none;display:flex;flex-wrap:wrap;gap:2px;justify-content:center}.q u{width:8px;height:8px;border-radius:2px;background:#0b1424;border:1px solid var(--bd)}.q u.f{background:var(--blq);border-color:var(--blq)}.q u.x{border-style:dashed}
+.leg{color:var(--mut);font-size:14px;margin-top:6px}
+button.go,select{font:inherit;color:var(--tx);background:var(--c);border:1px solid var(--bd);border-radius:12px;padding:10px 16px;margin:4px 6px 4px 0;cursor:pointer}
+button.go{background:var(--ac);border-color:var(--ac);font-weight:600}
+.steps{margin-top:14px}.step{display:flex;gap:14px;padding:11px 0;border-bottom:1px solid var(--bd)}.step b{min-width:92px;color:var(--ac);font-weight:600}
+.sum{margin-top:14px;font-weight:600;font-size:17px}
+details{margin-top:14px;color:#c9d6ea}summary{cursor:pointer;color:var(--ac);font-weight:600}details ul{margin:8px 0;padding-left:20px}details li{margin:5px 0}
+.plan .big{font-size:23px;font-weight:650;margin:2px 0 6px}
+.item{padding:12px 0;border-bottom:1px solid var(--bd)}.item:last-child{border:0}.item b{color:#fcd34d}
+.note{color:var(--mut);font-size:14px;margin-top:12px}
+</style></head><body><main>
+<h1>Gemelo digital de la línea de producción</h1>
+<p class="sub">Pregúntale a la línea qué está pasando y por qué. Esta pantalla solo muestra las respuestas del modelo.</p>
+<div class="moments" id="mom"></div>
+
+<section class="card hero"><h2>¿Qué estación frena la línea?</h2><div id="hero"></div></section>
+
+<section class="card"><h2>La línea ahora</h2><div class="line" id="linea"></div>
+<div class="leg">Los cuadros entre estaciones son las filas de espera. En cada una caben 5 piezas.</div></section>
+
+<section class="card"><h2>¿Qué pasa si una estación falla?</h2>
+<p class="hint">Elige una estación y cuánto dura la falla.</p>
+<select id="ce"></select><select id="cm"><option value="3">3 minutos</option><option value="5">5 minutos</option><option value="10">10 minutos</option></select>
+<button class="go" onclick="cascada()">Ver qué pasa</button><div id="casc"></div></section>
+
+<section class="card plan"><h2>Fallas pendientes y a cuál atender primero</h2><div id="dil"></div></section>
+
+<section class="card"><h2>Piezas que no sabemos dónde están</h2><div id="pz"></div></section>
 </main>
 <script>
 const $=id=>document.getElementById(id);let T=620;
-const TS=[[300,'Antes del cambio de modelo'],[420,'La 4 está bloqueada'],[620,'Tras el cambio de modelo'],[760,'Dos paros y un técnico']];
-const j=async u=>(await fetch(u)).json(), ul=a=>'<ul>'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
-function chips(){$('chips').innerHTML=TS.map(([t,n])=>'<button class="'+(t==T?'on':'')+'" onclick="T='+t+';carga()">t='+t+' · '+n+'</button>').join('')+
- ' otro instante <input id="otro" placeholder="s"><button onclick="T=+$(\'otro\').value||T;carga()">Ver</button>'}
-const cl=c=>c.startsWith('no se sabe')?'dud':c;
-async function estado(){const d=await j('/api/estado?t='+T);$('tt').textContent='t='+T+' s · modelo '+d.modelo+' · takt '+d.takt+' s';
- let h='';d.estaciones.forEach((e,i)=>{const tg=e.limitante?'<span class="tag">LIMITANTE</span>':e.cerca?'<span class="tag c">CERCA</span>':'';
-  h+='<div class="st '+(e.limitante?'lim':e.cerca?'cerca':'')+'">'+tg+'<b>'+e.id+'</b><br><span class="b '+cl(e.clase)+'">'+(e.clase.startsWith('no se sabe')?'no se sabe':e.clase)+'</span>'+
-   '<small>reporta: '+e.reportado+'</small><small>ciclo '+e.ciclo_efectivo+' s'+(e.ciclo_efectivo!=e.ciclo_nominal?' (nominal '+e.ciclo_nominal+')':'')+'</small>'+
-   '<small class="v-'+e.tiempo.veredicto+'">tiempo: '+e.tiempo.veredicto.replace('_',' ')+'</small></div>';
-  const b=d.buffers[i];if(b){let u='';for(let k=0;k<b.capacidad;k++)u+='<u class="'+(b.nivel==null?'q':k<b.nivel?'f':'')+'"></u>';h+='<div class="lk"><div class="tk">'+u+'</div><div class="arr"></div>'+(b.nivel==null?'dato dudoso':b.nivel+'/'+b.capacidad)+'</div>'}});
- $('linea').innerHTML=h;$('leyenda').textContent='Buffers: cuadros llenos = piezas; discontinuos = nivel desconocido o fuera de rango.';
- $('dec').innerHTML=ul(d.limitante.frases)+(d.por_que.length?'<div class="mut">'+d.por_que[0]+'</div>'+ul(d.por_que.slice(1)):'')+'<p><b>'+d.alcanza_takt.frase+'</b></p>';
- $('falta').innerHTML=d.que_falta.length?ul(d.que_falta):'<span class="mut">Sin datos.</span>';
- if(!$('ce').options.length)$('ce').innerHTML=d.estaciones.map(e=>'<option>'+e.id+'</option>').join(''),$('ce').value='e4'}
-async function cascada(){const d=await j('/api/cascada?estacion='+$('ce').value+'&inicio='+$('ci').value+'&duracion='+$('cd').value);
- $('casc').innerHTML='<p><b>'+d.efecto_en_salida+'</b> Salida perdida: '+Math.round(d.perdida_salida_s)+' s.</p>'+d.items.map(i=>'<div class="item"><i>'+(i.segundo==null?'—':Math.round(i.segundo)+' s')+'</i><span>'+i.frase+'</span></div>').join('')+
- '<p class="mut">'+(d.duracion_para_llegar_a_e1?'Con un paro de '+d.duracion_para_llegar_a_e1+' s o más el efecto llega a la estación 1. ':'')+(d.ampliar?'Para frenar la cascada: ampliar '+d.ampliar.buffer+' de '+d.ampliar.de+' a '+d.ampliar.a+' piezas.':'')+'</p>'}
-function hip(){$('ce').value='e2';$('ci').value=700;$('cd').value=300;cascada()}
-async function dilema(){const d=await j('/api/dilema?t='+T);let h='';
- if(!d.paros.length){$('dil').innerHTML='<span class="mut">No hay paros pendientes en este instante.</span>';return}
- h+='<p>Paros pendientes: '+d.paros.map(p=>p.estacion+' ('+p.causa+', desde '+p.desde+' s)').join(' · ')+'</p>';
- if(d.sin_plan)h+=ul(d.explicacion);else d.planes.forEach(p=>{h+='<div class="plan '+(p.recomendado?'rec':'')+'"><h3>'+(p.recomendado?'Recomendado: ':'Alternativa: ')+p.orden.join(' → ')+' · costo '+p.costo.toFixed(2)+'</h3>'+ul(p.explicacion)+'</div>'});
+const MOM=[[300,'Antes del cambio de modelo'],[420,'Una estación bloqueada'],[620,'Después del cambio de modelo'],[760,'Dos fallas a la vez']];
+const j=async u=>(await fetch(u)).json();
+const n=x=>String(x).replace(/\D/g,''),est=e=>'Estación '+n(e),fila=b=>'fila de espera '+n(b);
+const causa=c=>({falla_maquina:'falla de máquina',calidad:'problema de calidad',falta_material:'falta de material'}[c]||String(c).replace(/_/g,' '));
+const num=x=>Math.round(x*10)/10;
+function limpia(s){return String(s).replace(/\be(\d)\b/g,'Estación $1').replace(/\bb(\d)\b/g,'fila de espera $1').replace(/falla_maquina|falta_material/g,m=>causa(m))
+ .replace(/\btakt\b/gi,'meta').replace(/piezas\/h/g,'piezas por hora').replace(/ciclo efectivo/g,'tiempo por pieza').replace(/\bciclo\b/g,'tiempo por pieza')
+ .replace(/\bbuffers?\b/g,'filas de espera').replace(/(\d) s\b/g,'$1 segundos').replace(/\bmas\b/g,'más').replace(/\besta\b/g,'está').replace(/\bpieza\b/g,'pieza')}
+function momentos(){$('mom').innerHTML=MOM.map(([t,x])=>'<button class="'+(t==T?'on':'')+'" onclick="T='+t+';todo()">'+x+'<small>minuto '+Math.floor(t/60)+'</small></button>').join('')}
+const estado=c=>c.startsWith('no se sabe')?['nosabe','Sin datos confiables']:{trabajando:['trabajando','Trabajando'],inanicion:['inanicion','Sin piezas'],bloqueada:['bloqueada','Bloqueada'],paro:['paro','Detenida']}[c]||['nosabe',c];
+async function linea(){const d=await j('/api/estado?t='+T);const L=d.limitante,E=d.estaciones,top=E.find(e=>e.limitante);
+ let h='';
+ if(L.estado=='limita'&&L.razon=='paro')h='<div class="big">'+est(L.estacion)+'</div><p>Está detenida por una '+causa(String(L.frases[0]).match(/por (\w+)/)[1])+', y eso frena toda la línea.</p>';
+ else if(L.estado=='limita')h='<div class="big">'+est(L.estacion)+'</div><p>Es la que más tarda en cada pieza: '+num(top.ciclo_efectivo)+' segundos. Las demás trabajan más rápido o están esperando.</p>';
+ else h='<div class="big">No se puede saber</div><p>Con los datos de este momento hay estaciones dudosas que podrían estar frenando la línea.</p>';
+ const m=String(d.alcanza_takt.frase).match(/([\d.]+) piezas\/h contra ([\d.]+)/);
+ if(d.alcanza_takt.ok===false)h+='<span class="pill bad">No llegamos a la meta: salen '+m[1]+' piezas por hora y se piden '+m[2]+'</span>';
+ else if(d.alcanza_takt.ok===true)h+='<span class="pill good">Sí llegamos a la meta: '+m[1]+' piezas por hora (se piden '+m[2]+')</span>';
+ else h+='<span class="pill dud">Con una falla en curso no se puede medir la meta</span>';
+ const det=[].concat(d.por_que.slice(1),d.que_falta);
+ if(det.length)h+='<details><summary>Ver por qué y qué tendría que cambiar</summary><ul>'+det.map(x=>'<li>'+limpia(x)+'</li>').join('')+'</ul></details>';
+ $('hero').innerHTML=h;
+ let l='';E.forEach((e,i)=>{const [k,w]=estado(e.clase);
+  l+='<div class="st '+k+(e.limitante?' top':'')+'">'+(e.limitante?'<span class="tag">Frena la línea</span>':'')+'<i class="dot"></i><div class="n">'+est(e.id)+'</div><div class="w">'+w+'</div><small>'+num(e.ciclo_efectivo)+' seg. por pieza</small></div>';
+  const b=d.buffers[i];if(b){let u='';for(let q=0;q<b.capacidad;q++)u+='<u class="'+(b.nivel==null?'x':q<b.nivel?'f':'')+'"></u>';l+='<div class="q">'+u+'</div>'}});
+ $('linea').innerHTML=l;
+ if(!$('ce').options.length){$('ce').innerHTML=E.map(e=>'<option value="'+e.id+'">'+est(e.id)+'</option>').join('');$('ce').value='e4'}}
+async function cascada(){const s=+$('cm').value*60,d=await j('/api/cascada?estacion='+$('ce').value+'&inicio=700&duracion='+s),ini=d.paro.inicio;
+ const t=x=>{const r=Math.round(x-ini);return r<60?'A los '+r+' segundos':'A los '+Math.floor(r/60)+' min '+(r%60?r%60+' s':'')};
+ let h='<div class="steps">';
+ d.items.forEach(i=>{let w='',x='';
+  if(i.tipo=='bloqueada'){w=t(i.segundo);x=est(i.entidad)+' se bloquea: ya no tiene dónde dejar sus piezas.'}
+  else if(i.tipo=='sin_piezas'){w=t(i.segundo);x=est(i.entidad)+' se queda sin piezas para trabajar.'}
+  else if(i.tipo=='absorbe'){w='Se detiene';x='La '+fila(i.entidad)+' aguanta el golpe: el efecto no llega más lejos.'}
+  else{w='Sin datos';x='No se sabe: el nivel de la '+fila(i.entidad)+' es dudoso.'}
+  h+='<div class="step"><b>'+w+'</b><span>'+x+'</span></div>'});
+ h+='</div><div class="sum">'+(d.perdida_salida_s>0?'Se pierden '+Math.round(d.perdida_salida_s)+' segundos de producción.':'La producción no se detiene: las filas de espera aguantan.')+'</div>';
+ const ex=[];if(d.duracion_para_llegar_a_e1)ex.push('Para que el efecto llegara a la Estación 1, la falla tendría que durar '+d.duracion_para_llegar_a_e1+' segundos o más.');
+ if(d.ampliar)ex.push('Para frenar el efecto habría que ampliar la '+fila(d.ampliar.buffer)+' de '+d.ampliar.de+' a '+d.ampliar.a+' piezas.');
+ if(ex.length)h+='<details><summary>Ver qué más se puede hacer</summary><ul>'+ex.map(x=>'<li>'+x+'</li>').join('')+'</ul></details>';
+ $('casc').innerHTML=h}
+async function dilema(){const d=await j('/api/dilema?t='+T);
+ if(!d.paros.length){$('dil').innerHTML='<p class="hint" style="margin:0">En este momento no hay fallas pendientes.</p>';return}
+ if(d.sin_plan){$('dil').innerHTML='<p>No se puede armar un plan.</p><details open><summary>Por qué</summary><ul>'+d.explicacion.map(x=>'<li>'+limpia(x)+'</li>').join('')+'</ul></details>';return}
+ const r=d.planes[0],o=d.planes[1],pr=r.pasos,seg=pr[pr.length-1];
+ const orden=pr.map(p=>est(p.estacion)+' ('+causa(p.causa)+')').join(' y después ');
+ let h='<p class="hint">'+d.paros.map(p=>est(p.estacion)+': '+causa(p.causa)).join(' · ')+'. El técnico solo puede atender una a la vez.</p><div class="big">Primero: '+orden+'</div>';
+ if(o){const dif=num(r.minutos_salida-o.minutos_salida);
+  h+='<p>Así salen <b>'+r.piezas_escapan+'</b> piezas con posible defecto, contra <b>'+o.piezas_escapan+'</b> si se hiciera al revés.'+(dif>0?' A cambio, la línea pierde '+dif+' minutos más de producción.':'')+'</p>';}
+ if(pr.length>1)h+='<p>La '+est(seg.estacion)+' tiene que esperar más: se le falla a ella.</p>';
+ h+='<details><summary>Ver la explicación completa</summary><ul>'+r.explicacion.map(x=>'<li>'+limpia(x)+'</li>').join('')+'</ul></details>';
  $('dil').innerHTML=h}
-async function piezas(){const d=await j('/api/piezas?t='+T);
- $('pz').innerHTML='<p>'+d.balance+'</p><table><tr><th>Pieza</th><th>Veredicto</th><th>Qué conteo la resuelve</th></tr>'+
- d.piezas.filter(p=>p.veredicto!='esta'||p.a_medias).map(p=>'<tr><td>'+p.pieza+(p.a_medias?' <span class="mut">(a medias)</span>':'')+'</td><td class="k-'+p.veredicto+'">'+p.frase+'</td><td>'+(p.conteo||'—')+'</td></tr>').join('')+'</table>'}
-function carga(){chips();estado();dilema();piezas()}
-carga();cascada();
+async function piezas(){const d=await j('/api/piezas?t='+T),dud=d.piezas.filter(p=>p.veredicto=='no_se');
+ let h=dud.length?dud.map(p=>'<div class="item"><b>Pieza '+n(p.pieza)+':</b> '+(p.a_medias?'quedó a medias y ':'')+'no sabemos dónde está. <span class="note">'+limpia(p.conteo||'').replace(/fisico/g,'físico').replace(/resolveria/g,'resolvería')+'</span></div>').join('')
+  :'<p class="hint" style="margin:0">En este momento todas las piezas están ubicadas.</p>';
+ if(d.balance.indexOf('no se da por bueno')>=0)h+='<p class="note">El total de piezas cuadra, pero dos contadores no coinciden y sus errores se tapan entre sí. Por eso no se da por bueno: hace falta un conteo físico.</p>';
+ $('pz').innerHTML=h}
+function todo(){momentos();linea();dilema();piezas()}
+todo();cascada();
 </script></body></html>
