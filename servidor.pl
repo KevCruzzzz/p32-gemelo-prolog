@@ -77,41 +77,43 @@ at_dict(no(capacidad(C), requerida(R)), _{ok:false, frase:F}) :-
     format(string(F), "No alcanza el takt: ~1f piezas/h contra ~0f requeridas.", [C, R]).
 at_dict(no_se_sabe(R), _{ok:null, frase:F}) :- format(string(F), "No se sabe: ~w", [R]).
 
-cambio_txt(para_que_limite(E2, bajar_ciclo_de(L, de(C), a_menos_de(C2), restando(D))), S) :-
+cambio_txt(X, S) :- once(cambio_txt_(X, S)).
+cambio_txt_(para_que_limite(E2, bajar_ciclo_de(L, de(C), a_menos_de(C2), restando(D))), S) :-
     format(string(S), "Para que limite ~w: bajar el ciclo de ~w de ~w s a menos de ~w s (-~1f s).", [E2, L, C, C2, D]).
-cambio_txt(para_el_takt(bajar_ciclo_de(L, de(C), a(Tk))), S) :-
+cambio_txt_(para_el_takt(bajar_ciclo_de(L, de(C), a(Tk))), S) :-
     format(string(S), "Para alcanzar el takt: bajar el ciclo de ~w de ~w s a ~w s o menos.", [L, C, Tk]).
-cambio_txt(el_paro_define_el_limite(E), S) :- format(string(S), "El paro de ~w define el limite: hay que repararlo.", [E]).
-cambio_txt(X, S) :- s(X, S).
+cambio_txt_(el_paro_define_el_limite(E), S) :- format(string(S), "El paro de ~w define el limite: hay que repararlo.", [E]).
+cambio_txt_(X, S) :- s(X, S).
 
-razon_txt(variacion_normal(pieza(P), observado(D), esperado(E)), S) :-
+razon_txt(R, S) :- once(razon_txt_(R, S)).
+razon_txt_(variacion_normal(pieza(P), observado(D), esperado(E)), S) :-
     format(string(S), "Normal: ~w tardo ~w s y se esperaban ~w s (dentro de la variacion).", [P, D, E]).
-razon_txt(lentitud_real(pieza(P), observado(D), esperado(E)), S) :-
+razon_txt_(lentitud_real(pieza(P), observado(D), esperado(E)), S) :-
     format(string(S), "Anomala, lentitud real: ~w tardo ~w s y se esperaban ~w s.", [P, D, E]).
-razon_txt(no_se_alargo(pieza(P), observado(D), esperado(E)), S) :-
+razon_txt_(no_se_alargo(pieza(P), observado(D), esperado(E)), S) :-
     format(string(S), "Anomala: ~w tardo ~w s pero con el modelo vigente debia tardar ~w s; quiza se salto una operacion.", [P, D, E]).
-razon_txt(espera(C), S) :- format(string(S), "Normal: esta ~w, el tiempo largo es espera y no lentitud.", [C]).
-razon_txt(dice_procesando_con_paro_vigente(C), S) :-
+razon_txt_(espera(C), S) :- format(string(S), "Normal: esta ~w, el tiempo largo es espera y no lentitud.", [C]).
+razon_txt_(dice_procesando_con_paro_vigente(C), S) :-
     format(string(S), "No se sabe: reporta procesando pero hay un paro vigente (~w).", [C]).
-razon_txt(sin_salida_hace(X), S) :- format(string(S), "No se sabe: reporta procesando pero lleva ~w s sin salida.", [X]).
-razon_txt(sin_muestras, "No se sabe: no hay piezas medidas.").
-razon_txt(estacion_en_paro, "En paro.").
-razon_txt(su_clase(C), S) :- format(string(S), "Esta en estado ~w.", [C]).
-razon_txt(su_ciclo_efectivo_es_menor(E, C, L, CL), S) :-
+razon_txt_(sin_salida_hace(X), S) :- format(string(S), "No se sabe: reporta procesando pero lleva ~w s sin salida.", [X]).
+razon_txt_(sin_muestras, "No se sabe: no hay piezas medidas.").
+razon_txt_(estacion_en_paro, "En paro.").
+razon_txt_(su_clase(C), S) :- format(string(S), "Esta en estado ~w.", [C]).
+razon_txt_(su_ciclo_efectivo_es_menor(E, C, L, CL), S) :-
     format(string(S), "El ciclo efectivo de ~w (~w s) es menor que el de ~w (~w s).", [E, C, L, CL]).
-razon_txt(el_modelo_alargo_su_ciclo(N, C, M), S) :-
+razon_txt_(el_modelo_alargo_su_ciclo(N, C, M), S) :-
     format(string(S), "El modelo ~w alargo su ciclo de ~w a ~w s.", [M, N, C]).
-razon_txt(en_la_ficha_E_es_mas_lenta(Cn, Cl), S) :-
+razon_txt_(en_la_ficha_E_es_mas_lenta(Cn, Cl), S) :-
     format(string(S), "En la ficha parece la mas lenta (~w s contra ~w s), pero la ficha no manda: manda el ciclo efectivo.", [Cn, Cl]).
-razon_txt(dato_dudoso(C), S) :- format(string(S), "Dato dudoso: ~w", [C]).
-razon_txt(contador_discrepa(E, [d(V, Rep, Real)|_]), S) :-
+razon_txt_(dato_dudoso(C), S) :- format(string(S), "Dato dudoso: ~w", [C]).
+razon_txt_(contador_discrepa(E, [d(V, Rep, Real)|_]), S) :-
     format(string(S), "el contador de ~w de ~w dice ~w y los eventos suman ~w", [V, E, Rep, Real]).
-razon_txt(contadores_vecinos_discrepan(L), S) :-
+razon_txt_(contadores_vecinos_discrepan(L), S) :-
     findall(F, (member(E-[d(V, Rep, Real)|_], L), format(string(F), "~w de ~w: dice ~w, eventos ~w", [V, E, Rep, Real])), Fs),
     atomic_list_concat(Fs, '; ', A), format(string(S), "contadores vecinos discrepan (~w)", [A]).
-razon_txt(trayectoria_imposible, "la trayectoria de la pieza es imposible (salta estaciones o aparece en dos a la vez)").
-razon_txt(conteo_discrepa(contado(N), esperadas(E)), S) :- format(string(S), "el conteo fisico conto ~w y los eventos esperaban ~w", [N, E]).
-razon_txt(R, S) :- s(R, S).
+razon_txt_(trayectoria_imposible, "la trayectoria de la pieza es imposible (salta estaciones o aparece en dos a la vez)").
+razon_txt_(conteo_discrepa(contado(N), esperadas(E)), S) :- format(string(S), "el conteo fisico conto ~w y los eventos esperaban ~w", [N, E]).
+razon_txt_(R, S) :- s(R, S).
 
 %% ---------- /api/cascada ----------
 h_cascada(Req) :-
@@ -157,16 +159,18 @@ h_piezas(Req) :-
             Ps),
     findall(E, ( estacion_dudosa(T, E, Ds), Ds \== [] ), Dud),
     reply_json_dict(_{t:T, balance:BT, estaciones_dudosas:Dud, piezas:Ps}).
-ve_dict(esta(L, sin_duda), esta, F, null) :- format(string(F), "Esta en ~w.", [L]).
-ve_dict(esta(L, _), esta, F, null) :- format(string(F), "Esta en ~w (confirmada por conteo fisico).", [L]).
-ve_dict(no_esta(R), no_esta, F, null) :- ne_txt(R, X), format(string(F), "No esta: ~w.", [X]).
-ve_dict(no_se(R, conteo_fisico(L)), no_se, F, C) :-
+ve_dict(Ve, V, F, C) :- once(ve_dict_(Ve, V, F, C)).
+ve_dict_(esta(L, sin_duda), esta, F, null) :- format(string(F), "Esta en ~w.", [L]).
+ve_dict_(esta(L, _), esta, F, null) :- format(string(F), "Esta en ~w (confirmada por conteo fisico).", [L]).
+ve_dict_(no_esta(R), no_esta, F, null) :- ne_txt(R, X), format(string(F), "No esta: ~w.", [X]).
+ve_dict_(no_se(R, conteo_fisico(L)), no_se, F, C) :-
     razon_txt(R, X), format(string(F), "No se sabe: ~w.", [X]),
     ( is_list(L) -> atomic_list_concat(L, ', ', LA) ; LA = L ),
     format(string(C), "Un conteo fisico en ~w lo resolveria.", [LA]).
 ne_txt(no_ha_entrado_a_la_linea, "todavia no ha entrado a la linea").
 ne_txt(retirada_por_calidad, "fue retirada por calidad").
 ne_txt(ya_salio_de_la_linea, "ya salio de la linea").
+bal_txt(sin_contadores, "Todavia no hay contadores medidos en este momento.").
 bal_txt(cuadra, "El balance entradas - salidas cuadra y no hay discrepancias.").
 bal_txt(cuadra_pero_no_se_da_por_bueno(estaciones_con_discrepancias(L)), S) :-
     atomic_list_concat(L, ', ', A),
