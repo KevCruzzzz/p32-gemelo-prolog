@@ -79,6 +79,8 @@ test(un_conteo_fisico_tardio_cambia_el_veredicto_con_las_mismas_reglas,
     veredicto_pieza(760, p13, no_se(_, _)),
     user:assertz(evento(756, conteo_fisico, b3, 1)),             % llega tarde: ya habia 1 pieza en b3
     veredicto_pieza(760, p13, esta(b3, confirmada_por_conteo_fisico)).
+test(sin_contadores_no_rompe_el_balance) :-
+    balance_global(620, sin_contadores).
 test(un_conteo_que_no_cuadra_sigue_siendo_duda,
      [cleanup(user:retractall(evento(756, conteo_fisico, _, _)))]) :-
     user:assertz(evento(756, conteo_fisico, b3, 2)),
